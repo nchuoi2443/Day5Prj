@@ -1,0 +1,335 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ShopData
+  m_EditorClassIdentifier: Assembly-CSharp::ShopDataSO
+  ShopData:
+    Categories:
+    - CategoryName: Special Offers
+      CategoryType: 0
+      Bundles:
+      - BundleName: Special Offer
+        BundleType: 0
+        Price: 145000
+        Discount: 0
+        IsSpecialOffer: 1
+        IsPurchased: 0
+        PurchaseLimitType: 4
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_starter
+            ItemId: C01
+            ItemType: 0
+            Quantity: 3000
+        - ShopPackType: 1
+          Items:
+          - ItemName: AddCar
+            ItemId: I01
+            ItemType: 1
+            Quantity: 1
+          - ItemName: Shuffle
+            ItemId: I02
+            ItemType: 2
+            Quantity: 1
+          - ItemName: Reverse
+            ItemId: I03
+            ItemType: 3
+            Quantity: 1
+        - ShopPackType: 1
+          Items:
+          - ItemName: InfiniteHealth
+            ItemId: I04
+            ItemType: 4
+            Quantity: 60
+    - CategoryName: Bundles
+      CategoryType: 0
+      Bundles:
+      - BundleName: Small Bundle
+        BundleType: 2
+        Price: 156000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 1
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_small
+            ItemId: C02
+            ItemType: 0
+            Quantity: 2500
+        - ShopPackType: 1
+          Items:
+          - ItemName: InfiniteHealth
+            ItemId: 
+            ItemType: 4
+            Quantity: 30
+      - BundleName: Medium Bundle
+        BundleType: 2
+        Price: 337000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 1
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_medium
+            ItemId: C03
+            ItemType: 0
+            Quantity: 7500
+        - ShopPackType: 1
+          Items:
+          - ItemName: Shuffle
+            ItemId: 
+            ItemType: 2
+            Quantity: 2
+          - ItemName: Reverse
+            ItemId: 
+            ItemType: 3
+            Quantity: 2
+        - ShopPackType: 1
+          Items:
+          - ItemName: NoAds
+            ItemId: 
+            ItemType: 5
+            Quantity: 0
+          - ItemName: InfiniteHealth
+            ItemId: 
+            ItemType: 4
+            Quantity: 120
+      - BundleName: Big Bundle
+        BundleType: 2
+        Price: 701000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 1
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_big
+            ItemId: C03
+            ItemType: 0
+            Quantity: 20000
+        - ShopPackType: 1
+          Items:
+          - ItemName: AddCar
+            ItemId: 
+            ItemType: 1
+            Quantity: 4
+          - ItemName: Shuffle
+            ItemId: 
+            ItemType: 2
+            Quantity: 4
+          - ItemName: Reverse
+            ItemId: 
+            ItemType: 3
+            Quantity: 4
+        - ShopPackType: 1
+          Items:
+          - ItemName: NoAds
+            ItemId: 
+            ItemType: 5
+            Quantity: 0
+          - ItemName: InfiniteHealth
+            ItemId: 
+            ItemType: 4
+            Quantity: 240
+      - BundleName: Large Bundle
+        BundleType: 2
+        Price: 1300000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 1
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_large
+            ItemId: C03
+            ItemType: 0
+            Quantity: 40000
+        - ShopPackType: 1
+          Items:
+          - ItemName: AddCar
+            ItemId: 
+            ItemType: 1
+            Quantity: 8
+          - ItemName: Shuffle
+            ItemId: 
+            ItemType: 2
+            Quantity: 8
+          - ItemName: Reverse
+            ItemId: 
+            ItemType: 3
+            Quantity: 8
+        - ShopPackType: 1
+          Items:
+          - ItemName: NoAds
+            ItemId: 
+            ItemType: 5
+            Quantity: 0
+          - ItemName: InfiniteHealth
+            ItemId: 
+            ItemType: 4
+            Quantity: 480
+      - BundleName: Mega Bundle
+        BundleType: 2
+        Price: 2700000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 1
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_mega
+            ItemId: C03
+            ItemType: 0
+            Quantity: 90000
+        - ShopPackType: 1
+          Items:
+          - ItemName: AddCar
+            ItemId: 
+            ItemType: 1
+            Quantity: 12
+          - ItemName: Shuffle
+            ItemId: 
+            ItemType: 2
+            Quantity: 12
+          - ItemName: Reverse
+            ItemId: 
+            ItemType: 3
+            Quantity: 12
+        - ShopPackType: 1
+          Items:
+          - ItemName: NoAds
+            ItemId: 
+            ItemType: 5
+            Quantity: 0
+          - ItemName: InfiniteHealth
+            ItemId: 
+            ItemType: 4
+            Quantity: 1440
+    - CategoryName: Coins
+      CategoryType: 1
+      Bundles:
+      - BundleName: Coin_01
+        BundleType: 1
+        Price: 52000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 0
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_01
+            ItemId: 
+            ItemType: 0
+            Quantity: 1000
+      - BundleName: Coin_02
+        BundleType: 1
+        Price: 207000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 0
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_02
+            ItemId: 
+            ItemType: 0
+            Quantity: 5000
+      - BundleName: Coin_03
+        BundleType: 1
+        Price: 363000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 0
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_03
+            ItemId: 
+            ItemType: 0
+            Quantity: 10000
+        - ShopPackType: 1
+          Items:
+          - ItemName: NoAds
+            ItemId: 
+            ItemType: 5
+            Quantity: 0
+      - BundleName: Coin_04
+        BundleType: 1
+        Price: 779000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 0
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_04
+            ItemId: 
+            ItemType: 0
+            Quantity: 25000
+        - ShopPackType: 1
+          Items:
+          - ItemName: NoAds
+            ItemId: 
+            ItemType: 5
+            Quantity: 0
+      - BundleName: Coin_05
+        BundleType: 1
+        Price: 1450000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 0
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_05
+            ItemId: 
+            ItemType: 0
+            Quantity: 50000
+        - ShopPackType: 1
+          Items:
+          - ItemName: NoAds
+            ItemId: 
+            ItemType: 5
+            Quantity: 0
+      - BundleName: Coin_06
+        BundleType: 1
+        Price: 2600000
+        Discount: 0
+        IsSpecialOffer: 0
+        IsPurchased: 0
+        PurchaseLimitType: 0
+        Packs:
+        - ShopPackType: 0
+          Items:
+          - ItemName: Coin_06
+            ItemId: 
+            ItemType: 0
+            Quantity: 100000
+        - ShopPackType: 1
+          Items:
+          - ItemName: NoAds
+            ItemId: 
+            ItemType: 5
+            Quantity: 0

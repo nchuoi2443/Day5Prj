@@ -1,0 +1,360 @@
+# UnityAction: khi nào nên dùng cái gì
+
+## Mục tiêu
+- Hiểu sự khác nhau giữa `System.Action`, `UnityAction`, `UnityEvent`, `Observer` và `GameUpdate`.
+- Biết chọn đúng công cụ theo từng tình huống trong Unity.
+- Có thêm bài tập để luyện từ dễ đến khó.
+
+## Tổng quan nhanh
+
+### 1. `System.Action`
+- Namespace: `System`
+- Dùng cho callback thuần code.
+- Phù hợp khi mọi thứ được nối với nhau bằng code, không cần kéo thả trong Inspector.
+- Repo hiện tại đang dùng kiểu này trong [`GameUpdate.cs`](/Users/h97/Documents/github/trainning_unity/Assets/Script/Core/GameUpdate.cs).
+
+Ví dụ phù hợp:
+- `GameUpdate.AddTask(Action task)`
+- callback nội bộ giữa các class
+- xử lý logic tạm thời, không cần expose ra Inspector
+
+### 2. `UnityAction`
+- Namespace: `UnityEngine.Events`
+- Bản chất là delegate kiểu Unity dùng nhiều cùng `UnityEvent`.
+- Phù hợp khi bạn làm việc với `UnityEvent.AddListener(...)`.
+- Nếu bạn chỉ code thuần và không dùng `UnityEvent`, nhiều lúc `Action` là đủ.
+
+Ví dụ phù hợp:
+- `button.onClick.AddListener(MyMethod);`
+- callback của UI button, toggle, slider
+- các event kiểu Unity có sẵn trong component
+
+### 3. `UnityEvent`
+- Namespace: `UnityEngine.Events`
+- Là event có thể gán listener trong Inspector.
+- Rất hợp cho UI, prototype nhanh, designer cần kéo thả object vào.
+- Không nên lạm dụng cho logic lõi quá phức tạp vì khó trace hơn code thuần.
+
+Ví dụ phù hợp:
+- Button click trong UI
+- sự kiện animator, timeline, inspector-driven flow
+
+### 4. `Observer`
+- Repo hiện tại có [`Observer.cs`](/Users/h97/Documents/github/trainning_unity/Assets/Script/Misc/Observer.cs).
+- Dùng khi nhiều hệ thống khác nhau cần nghe cùng một thay đổi qua `topicName`.
+- Mạnh ở chỗ giảm coupling giữa gameplay, data, UI, monitor.
+
+Ví dụ phù hợp:
+- `PLAYER_CASH_CHANGED`
+- `POOL_OBJECT_RETURNED`
+- `TIME_TICK`
+
+### 5. `GameUpdate`
+- Repo hiện tại có [`GameUpdate.cs`](/Users/h97/Documents/github/trainning_unity/Assets/Script/Core/GameUpdate.cs).
+- Dùng khi bạn cần một hoặc nhiều task chạy lặp mỗi frame.
+- Đây không phải hệ thống event theo topic, mà là hệ thống chạy liên tục theo `Update`.
+
+Ví dụ phù hợp:
+- countdown
+- auto save theo thời gian
+- blink UI hoặc polling trạng thái
+
+## Khi nào nên dùng cái gì
+
+### Dùng `Action` khi
+- callback chỉ dùng trong code
+- không cần kéo thả bằng Inspector
+- phạm vi nhỏ, quan hệ rõ ràng giữa caller và listener
+- bạn muốn code gọn, dễ refactor, dễ tìm reference
+
+### Dùng `UnityAction` khi
+- bạn đang làm việc với API của Unity dùng `AddListener`
+- callback gắn với UI như `Button`, `Toggle`, `Slider`
+- bạn muốn đồng bộ với hệ sinh thái `UnityEvent`
+
+### Dùng `UnityEvent` khi
+- designer hoặc người không code cần nối sự kiện trong Inspector
+- UI cần cấu hình nhanh mà không viết nhiều code
+- flow đơn giản, trực quan, ít logic phức tạp
+
+### Dùng `Observer` khi
+- nhiều hệ thống cùng quan tâm tới một thay đổi
+- bạn muốn tách data, gameplay, UI, monitor
+- caller không nên biết cụ thể ai đang lắng nghe
+
+### Dùng `GameUpdate` khi
+- logic cần chạy liên tục theo frame
+- bạn cần một điểm trung tâm để quản lý nhiều task kiểu update
+- không phải mọi bài toán đều cần event
+
+## Quy tắc chọn nhanh
+
+### Trường hợp 1: UI button bấm vào
+- Ưu tiên: `UnityAction` hoặc `UnityEvent`
+- Lý do: đây là ngữ cảnh tự nhiên của hệ UI Unity
+
+### Trường hợp 2: Một manager cần gọi callback thuần code
+- Ưu tiên: `Action`
+- Lý do: đơn giản, rõ ràng, ít overhead
+
+### Trường hợp 3: Thay đổi dữ liệu cần nhiều nơi phản ứng
+- Ưu tiên: `Observer`
+- Lý do: một nơi phát, nhiều nơi nghe, giảm coupling
+
+### Trường hợp 4: Chạy logic lặp theo thời gian hoặc theo frame
+- Ưu tiên: `GameUpdate`
+- Lý do: đây là bài toán update loop, không phải event đơn lẻ
+
+### Trường hợp 5: Tick thời gian cần phát cho nhiều hệ thống
+- Kết hợp: `GameUpdate` + `Observer`
+- Lý do: `GameUpdate` tạo nhịp, `Observer` phát cho nhiều listener
+
+## So sánh ngắn
+
+| Công cụ | Mạnh ở đâu | Điểm yếu |
+|---|---|---|
+| `Action` | Gọn, nhanh, thuần code | Không kéo thả Inspector |
+| `UnityAction` | Hợp với UI và `AddListener` | Thường đi kèm hệ Unity, không cần thiết nếu chỉ code thuần |
+| `UnityEvent` | Rất tiện cho Inspector | Khó trace hơn, không hợp logic lõi phức tạp |
+| `Observer` | Nhiều nơi cùng nghe, giảm coupling | Phải quản lý topic cẩn thận |
+| `GameUpdate` | Tốt cho task chạy liên tục | Không thay thế event theo topic |
+
+## Bài tập
+
+### Bài 01: Phân loại đúng công cụ
+
+#### Mục tiêu
+- Nhận biết công cụ phù hợp theo tình huống.
+
+#### Yêu cầu
+Với mỗi tình huống sau, chọn một trong các công cụ: `Action`, `UnityAction`, `UnityEvent`, `Observer`, `GameUpdate`.
+- Button mở shop
+- Tick đếm thời gian mỗi frame
+- Khi `playerCash` thay đổi thì 3 UI cùng cập nhật
+- Một manager nội bộ gọi callback sau khi load xong data
+- Toggle âm thanh trong settings
+
+#### Kết quả mong đợi
+- Giải thích được tại sao chọn công cụ đó.
+
+#### Mức độ
+Nhận biết
+
+### Bài 02: So sánh `Action` và `UnityAction`
+
+#### Mục tiêu
+- Phân biệt hai delegate phổ biến trong Unity.
+
+#### Yêu cầu
+Viết bảng so sánh theo các tiêu chí:
+- namespace
+- bối cảnh dùng
+- có gắn Inspector trực tiếp hay không
+- có hợp với UI event của Unity hay không
+
+#### Gợi ý
+- `Action` thiên về code.
+- `UnityAction` thường đi cùng `UnityEvent`.
+
+#### Mức độ
+Nhận biết
+
+### Bài 03: Tìm ví dụ thực tế trong repo
+
+#### Mục tiêu
+- Gắn kiến thức với code hiện có.
+
+#### Yêu cầu
+Đọc [`GameUpdate.cs`](/Users/h97/Documents/github/trainning_unity/Assets/Script/Core/GameUpdate.cs) và trả lời:
+- vì sao class này dùng `Action`
+- nếu chuyển qua `UnityAction` thì có lợi gì không
+- nếu chuyển qua `Observer` thì khác bản chất ở điểm nào
+
+#### Mức độ
+Thông hiểu
+
+### Bài 04: Khi nào không nên dùng `UnityEvent`
+
+#### Mục tiêu
+- Hiểu giới hạn của Inspector-driven event.
+
+#### Yêu cầu
+Nêu 3 tình huống không nên dùng `UnityEvent` làm giải pháp chính.
+
+#### Gợi ý
+- Logic lõi nhiều nhánh
+- event cần refactor lớn
+- khó kiểm soát listener khi hệ thống phức tạp
+
+#### Mức độ
+Thông hiểu
+
+### Bài 05: Chọn công cụ cho `UserData`
+
+#### Mục tiêu
+- Kết nối lựa chọn công cụ với [`UserData.cs`](/Users/h97/Documents/github/trainning_unity/Assets/Script/Data/UserData.cs).
+
+#### Yêu cầu
+Với từng field sau, đề xuất công cụ chính để phát thay đổi và giải thích:
+- `playerCash`
+- `soundOn`
+- `musicOn`
+- `vibrateOn`
+
+#### Gợi ý
+- Hãy nghĩ tới số lượng listener và mức độ coupling.
+
+#### Mức độ
+Thông hiểu
+
+### Bài 06: Viết ví dụ `Action` cơ bản
+
+#### Mục tiêu
+- Vận dụng `Action` trong code thuần.
+
+#### Yêu cầu
+Tạo một class test có:
+- một biến `Action onLoaded`
+- một hàm `LoadData()`
+- sau khi load xong thì gọi `onLoaded?.Invoke()`
+
+Sau đó đăng ký 2 hàm khác nhau vào `onLoaded`.
+
+#### Kết quả mong đợi
+- Hiểu cách dùng `Action` khi chỉ cần callback nội bộ.
+
+#### Mức độ
+Vận dụng
+
+### Bài 07: Viết ví dụ `UnityAction` với Button
+
+#### Mục tiêu
+- Vận dụng `UnityAction` trong UI Unity.
+
+#### Yêu cầu
+Tạo một script gắn lên Button:
+- trong `OnEnable`, dùng `button.onClick.AddListener(OnClickButton)`
+- trong `OnDisable`, hủy listener
+- khi click thì in log `"Open Shop"`
+
+#### Gợi ý
+- `OnClickButton` có thể là method không tham số.
+- `Button.onClick` thuộc nhóm API Unity event.
+
+#### Mức độ
+Vận dụng
+
+### Bài 08: Dùng `Observer` cho `playerCash`
+
+#### Mục tiêu
+- Chọn `Observer` khi nhiều nơi cùng nghe.
+
+#### Yêu cầu
+Thiết kế flow:
+- một nơi đổi `playerCash`
+- phát `PLAYER_CASH_CHANGED`
+- 2 nơi khác nhau cùng nhận event: `CashTextView` và `ShopPanel`
+
+#### Kết quả mong đợi
+- Không class nào gọi trực tiếp UI còn lại.
+
+#### Mức độ
+Vận dụng
+
+### Bài 09: Kết hợp `GameUpdate` với `Observer`
+
+#### Mục tiêu
+- Phân biệt vai trò của update loop và event system.
+
+#### Yêu cầu
+Tạo một cơ chế:
+- `GameUpdate` kiểm soát nhịp
+- mỗi giây phát `TIME_TICK` bằng `Observer`
+- `CountdownView` lắng nghe `TIME_TICK`
+
+Sau đó giải thích:
+- vì sao không dùng `Observer` một mình cho việc đếm frame
+- vì sao không dùng `GameUpdate` một mình cho nhiều UI tách biệt
+
+#### Mức độ
+Vận dụng
+
+### Bài 10: Chọn giải pháp cho `PoolManager`
+
+#### Mục tiêu
+- Áp dụng đúng công cụ vào bài toán pool.
+
+#### Yêu cầu
+Với [`PoolManager.cs`](/Users/h97/Documents/github/trainning_unity/Assets/Script/Misc/PoolManager.cs), hãy trả lời:
+- Theo dõi object spawn/return nên dùng `Action`, `UnityAction`, hay `Observer`
+- Nếu chỉ có một nơi nội bộ cần callback, chọn gì
+- Nếu có UI monitor, analytics và gameplay cùng nghe, chọn gì
+
+#### Mức độ
+Vận dụng
+
+### Bài 11: Chuyển một `Action` sang `UnityAction`
+
+#### Mục tiêu
+- Hiểu được khi nào việc đổi delegate là hợp lý.
+
+#### Yêu cầu
+Lấy một ví dụ callback thuần code bạn tự tạo ở bài trước.
+Thử chuyển từ:
+
+```csharp
+Action onDone;
+```
+
+sang:
+
+```csharp
+UnityAction onDone;
+```
+
+Sau đó đánh giá:
+- code có tốt hơn không
+- có thêm lợi ích gì không
+- có phải chỉ đổi tên kiểu dữ liệu hay thay đổi bản chất kiến trúc
+
+#### Mức độ
+Vận dụng
+
+### Bài 12: Thiết kế kiến trúc event cho mini game
+
+#### Mục tiêu
+- Vận dụng cao để chọn đúng công cụ cho từng lớp bài toán.
+
+#### Tình huống
+Mini game có các phần:
+- button bắt đầu game
+- countdown 30 giây
+- coin spawn định kỳ
+- nhặt coin cộng `playerCash`
+- UI coin cập nhật
+- popup settings bật tắt âm thanh
+
+#### Yêu cầu
+Thiết kế và phân loại:
+- phần nào dùng `UnityAction` hoặc `UnityEvent`
+- phần nào dùng `Action`
+- phần nào dùng `Observer`
+- phần nào dùng `GameUpdate`
+
+#### Kết quả mong đợi
+- Mỗi lựa chọn có lý do rõ ràng, không dùng một công cụ cho mọi vấn đề.
+
+#### Mức độ
+Vận dụng cao
+
+## Kết luận ngắn
+- `Action`: tốt nhất cho callback thuần code.
+- `UnityAction`: hợp nhất khi đang làm việc với event API của Unity, nhất là UI.
+- `UnityEvent`: hợp cho Inspector và prototype nhanh.
+- `Observer`: hợp cho nhiều hệ thống cùng nghe một thay đổi.
+- `GameUpdate`: hợp cho logic lặp theo frame hoặc theo thời gian.
+
+Nếu phải chọn nhanh trong repo này:
+- [`GameUpdate.cs`](/Users/h97/Documents/github/trainning_unity/Assets/Script/Core/GameUpdate.cs): tiếp tục dùng `Action`
+- UI Button, Toggle, Slider: dùng `UnityAction` hoặc `UnityEvent`
+- sự kiện dữ liệu như cash, settings, pool lifecycle: dùng [`Observer.cs`](/Users/h97/Documents/github/trainning_unity/Assets/Script/Misc/Observer.cs)
