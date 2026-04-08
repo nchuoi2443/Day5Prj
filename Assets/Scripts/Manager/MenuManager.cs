@@ -1,13 +1,15 @@
 using DG.Tweening;
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 [Serializable]
 public class MenuScreenPair
 {
-    public Transform originnalParents;
+    public RectTransform originnalParents; //icon and button
+    public TextMeshProUGUI txtLabelName;
     public BaseScreen UIScreen; //UIScreen
 }
 
@@ -29,25 +31,39 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private Transform iconContainer;
     [SerializeField] private List<RectTransform> anchors;
     [SerializeField] private List<MenuScreenPair> listScreenPair;
-    [SerializeField] private List<RectTransform> icons;
+
+    private List<RectTransform> _icons = new List<RectTransform>();
     private int _currentIndex = -1;
-    private readonly List<Button> buttons = new List<Button>();
+    private readonly List<Button> _buttons = new List<Button>();
+    private readonly List<ButtonBehavior> _buttonBehaviors = new List<ButtonBehavior>();
 
     private void Start()
     {
-        buttons.Clear();
+        _buttons.Clear();
+        _buttonBehaviors.Clear();
 
         for (int i = 0; i < listScreenPair.Count; i++)
         {
             int index = i;
-            Button menuButton = listScreenPair[i].originnalParents != null
-                ? listScreenPair[i].originnalParents.GetComponent<Button>()
-                : null;
+
+            RectTransform origin = listScreenPair[i].originnalParents;
+            if (origin == null)
+            {
+                _icons.Add(null);
+                _buttonBehaviors.Add(null);
+                continue;
+            }
+
+            Button menuButton = origin.GetComponent<Button>();
+            ButtonBehavior buttonBehavior = origin.GetComponent<ButtonBehavior>();
+
+            _icons.Add(origin);
+            _buttonBehaviors.Add(buttonBehavior);
 
             if (menuButton != null)
             {
                 menuButton.onClick.AddListener(() => OnMenuButtonClicked(index));
-                buttons.Add(menuButton);
+                _buttons.Add(menuButton);
             }
         }
 
@@ -60,7 +76,6 @@ public class MenuManager : MonoBehaviour
         }
 
         screenPager.OnPageChanged += OnPagerPageChanged;
-
         Observer.Instance.AddObserver(NavigateTabTopic, OnNavigateTabRequested);
 
         screenPager.GoToPage(startIndex, true);
@@ -70,51 +85,58 @@ public class MenuManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        for (int i = 0; i < buttons.Count; i++)
+        for (int i = 0; i < _buttons.Count; i++)
         {
-            int index = i;
-            if (buttons[i] == null) continue;
-            buttons[i].onClick.RemoveAllListeners();
+            if (_buttons[i] == null) continue;
+            _buttons[i].onClick.RemoveAllListeners();
         }
 
         screenPager.OnPageChanged -= OnPagerPageChanged;
         Observer.Instance.RemoveObserver(NavigateTabTopic, OnNavigateTabRequested);
     }
 
-
     public void SelectButton(int index)
     {
-        if (index < 0 || index >= anchors.Count || index >= icons.Count) return;
-
+        if (index < 0 || index >= anchors.Count || index >= _icons.Count) return;
         if (_currentIndex == index) return;
 
         if (_currentIndex != -1)
         {
+            _icons[_currentIndex].DOMove(anchors[_currentIndex].position, 0.2f);
+            _icons[_currentIndex].DOScale(1f, 0.2f);
 
-            icons[_currentIndex].DOMove(anchors[_currentIndex].position, 0.2f);
-            icons[_currentIndex].DOScale(1f, 0.2f);
+            if (_currentIndex < _buttonBehaviors.Count && _buttonBehaviors[_currentIndex] != null)
+            {
+                _buttonBehaviors[_currentIndex].SetSelected(false);
+            }
         }
 
         float targetX = GetAnchorXForSelectionFrame(index);
         selectionFrame.DOAnchorPosX(targetX, 0.3f)
             .SetEase(Ease.OutBack)
-            .OnComplete(() => {
+            .OnComplete(() =>
+            {
                 _currentIndex = index;
 
-                icons[index].DOMove(iconContainer.position, 0.2f);
-                icons[index].DOScale(1.3f, 0.2f).SetEase(Ease.OutBack);
-                icons[index].SetAsLastSibling();
+                _icons[index].DOMove(iconContainer.position, 0.2f);
+                _icons[index].DOScale(1.3f, 0.2f).SetEase(Ease.OutBack);
+                _icons[index].SetAsLastSibling();
+
+                if (index < _buttonBehaviors.Count && _buttonBehaviors[index] != null)
+                {
+                    _buttonBehaviors[index].SetSelected(true);
+                }
             });
     }
 
     private void ApplySelectionInstant(int index)
     {
-        if (index < 0 || index >= anchors.Count || index >= icons.Count) return;
+        if (index < 0 || index >= anchors.Count || index >= _icons.Count) return;
 
-        if (_currentIndex >= 0 && _currentIndex < anchors.Count && _currentIndex < icons.Count)
+        if (_currentIndex >= 0 && _currentIndex < anchors.Count && _currentIndex < _icons.Count)
         {
-            icons[_currentIndex].position = anchors[_currentIndex].position;
-            icons[_currentIndex].localScale = Vector3.one;
+            _icons[_currentIndex].position = anchors[_currentIndex].position;
+            _icons[_currentIndex].localScale = Vector3.one;
         }
 
         _currentIndex = index;
@@ -123,9 +145,15 @@ public class MenuManager : MonoBehaviour
         framePos.x = GetAnchorXForSelectionFrame(index);
         selectionFrame.anchoredPosition = framePos;
 
-        icons[index].position = iconContainer.position;
-        icons[index].localScale = Vector3.one * 1.3f;
-        icons[index].SetAsLastSibling();
+        _icons[index].position = iconContainer.position;
+        _icons[index].localScale = Vector3.one * 1.3f;
+        _icons[index].SetAsLastSibling();
+
+        for (int i = 0; i < _buttonBehaviors.Count; i++)
+        {
+            if (_buttonBehaviors[i] == null) continue;
+            _buttonBehaviors[i].SetSelected(i == index, true);
+        }
     }
 
     private float GetAnchorXForSelectionFrame(int index)
@@ -145,10 +173,9 @@ public class MenuManager : MonoBehaviour
     private void OnMenuButtonClicked(int index)
     {
         if (_currentIndex == index) return;
-
         if (index < 0 || index >= listScreenPair.Count) return;
-
         if (screenPager == null) return;
+
         screenPager.GoToPage(index);
     }
 
@@ -198,7 +225,7 @@ public class MenuManager : MonoBehaviour
 
     public void ScaleIcon(int index, float scale)
     {
-        if (index < 0 || index >= icons.Count) return;
-        icons[index].DOScale(scale, 0.2f).SetEase(Ease.OutBack);
+        if (index < 0 || index >= _icons.Count) return;
+        _icons[index].DOScale(scale, 0.2f).SetEase(Ease.OutBack);
     }
 }
